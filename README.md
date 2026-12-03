@@ -5,7 +5,7 @@ A decision-support tool that helps bank early collections teams prioritize which
 **Graduation Project** — Management Information Systems (English), Istanbul University
 **Course:** *From Idea to MVP* (Sept 2026 – Mar 2027)
 
-![Status](https://img.shields.io/badge/status-field%20validation%20complete-blue)
+![Status](https://img.shields.io/badge/status-solution%20concept%20complete-blue)
 ![SQL](https://img.shields.io/badge/SQL-planned-lightgrey)
 ![Python](https://img.shields.io/badge/Python-planned-lightgrey)
 ![Tableau](https://img.shields.io/badge/Tableau-planned-lightgrey)
@@ -14,7 +14,18 @@ A decision-support tool that helps bank early collections teams prioritize which
 
 - **Problem:** Early collections teams receive more warning signals than they can act on. Existing risk scores rank by probability of default, not by the value of intervening — so effort is wasted on customers who would pay anyway or cannot be recovered.
 - **Approach:** A transparent dashboard that ranks accounts by expected exposure protected (PD × exposure), routes low-risk cases to automated channels, and flags accounts for proactive limit freezes.
-- **Status:** Field validation and value proposition are complete. Solution design starts December 2026. No code, model, or dashboard exists yet.
+- **Status:** Solution concept complete (Stages 1–6). MVP design is next (Dec 2026). No code, model, or dashboard exists yet.
+
+---
+
+## Project Documents
+
+| Stage | Document | Summary |
+|---|---|---|
+| 1–3 | [Idea, Problem & Customer](docs/01-idea-problem-customer.md) | Why this idea was chosen, the problem it solves, and who the target customer is. |
+| 4 | [Field Validation (7 anonymized interviews)](docs/02-field-validation.md) | What seven practitioners confirmed and how it changed the target user. |
+| 5 | [Value Proposition & Business Model Canvas](docs/03-value-proposition-business-model.md) | How each validated pain maps to a feature, and the planned B2B business model. |
+| 6 | [Solution Concept](docs/04-solution-concept.md) | A capacity-aware daily list ranked by money at risk, delivered as a Tableau dashboard. |
 
 ---
 
@@ -107,7 +118,7 @@ flowchart LR
 
 ## Planned Repository Structure
 
-> This structure is planned and will be created as development begins.
+> `docs/` already exists. The other folders are planned and will be created as development begins.
 
 ```
 credit-card-early-warning/
@@ -116,7 +127,7 @@ credit-card-early-warning/
 ├── notebooks/      # Exploratory analysis and model development
 ├── outputs/        # Model outputs and prioritized contact lists (CSV)
 ├── dashboard/      # Tableau workbook and dashboard assets
-└── docs/           # Project documentation and reports
+└── docs/           # Project documentation and reports (✅ created)
 ```
 
 ---
@@ -126,7 +137,7 @@ credit-card-early-warning/
 - [x] Idea, Problem & Customer — Oct 2026
 - [x] Field Validation (7 interviews) — Nov 2026
 - [x] Value Proposition & Business Model Canvas — Nov 2026
-- [ ] Solution Concept — Dec 2026
+- [x] Solution Concept — Dec 2026
 - [ ] MVP Design — Dec 2026
 - [ ] MVP Build: SQL + Python + Tableau — Jan 2027
 - [ ] User Testing with practitioners — Feb 2027
