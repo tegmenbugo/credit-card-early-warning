@@ -58,25 +58,36 @@ A delayed **limit freeze** lets customers draw the remaining credit limit as cas
 ## Planned Solution
 
 > Everything described below is planned, not built.
-> Solution design starts in December 2026.
+> The solution concept is complete ([Stage 6](docs/04-solution-concept.md)); MVP design starts December 2026.
+
+The core of the solution is a **capacity-aware daily list** that ranks customers by the money they put at risk — **probability of default × outstanding balance** — not by risk alone. Every other feature supports this list.
 
 ### Features
 
 | Feature | Description |
 |---|---|
-| Daily contact list | Capped at team capacity (e.g., 200 files/day), ranked by expected exposure protected (PD × exposure), not by PD alone. |
-| Channel routing | Likely self-cure, low-balance accounts → automated SMS/IVR; staff calls reserved for high-exposure accounts. |
-| Limit-freeze alerts | Flags accounts with high unused credit limit and rising utilization for proactive limit action. |
-| What-if capacity simulator | Lets team leads test scenarios: "What if we add 2 FTEs?" or "What if call volume doubles at month-end?" |
+| Daily action list | Customers ranked by money at risk (PD × balance) and split into **Call**, **SMS / IVR** and **Monitor** groups, filling the team's daily capacity from the top. |
+| Reason codes | Each customer on the Call list shows a short reason (e.g. "no minimum payment for 2 months, 95% of limit used") so the team can trust and explain the ranking. |
+| Capacity what-if | Change the daily capacity and see how much money at risk the list covers. |
+| Unused-limit flag | A simple warning for accounts with a high unused limit, as a prompt for limit review. |
+| Back-test | Compares our ranking with the bank's current method (days past due, then balance) on 6,000 unseen customers. |
+
+### Action Groups
+
+| Group | Who | Action |
+|---|---|---|
+| Call | Highest money at risk, up to the team's capacity | A staff member calls the customer (reminder, restructuring offer, limit review) |
+| SMS / IVR | Low balance and good payment history: likely to pay on their own | Automated reminder; no staff time used |
+| Monitor | Low risk | No action this cycle; re-scored next month |
 
 ### Pipeline
 
 ```mermaid
 flowchart LR
     A["Raw Data\n(UCI Dataset)"] --> B["SQL\nCleaning &\nFeature Tables"]
-    B --> C["Python\nPD Model\n(Class-Imbalance\nHandling)"]
-    C --> D["Prioritization\nExpected Exposure\nProtected Under\nDaily Capacity"]
-    D --> E["CSV\nOutput"]
+    B --> C["Python\nPD Model\n(Logistic Regression,\nClass Weighting)"]
+    C --> D["Money at Risk\nPD × Balance"]
+    D --> E["Action Groups\nCall / SMS / Monitor\nUnder Daily Capacity"]
     E --> F["Tableau Public\nDashboard"]
 ```
 
@@ -84,11 +95,15 @@ flowchart LR
 
 | Dimension | Traditional Approach | Planned Approach |
 |---|---|---|
-| Ranking basis | Probability of default (PD) alone | Expected exposure protected (PD × exposure) |
-| Who gets called | Highest-PD customers, regardless of recoverability | Accounts where intervention changes the outcome most |
-| Channel | Manual calls for all flagged accounts | Automated SMS/IVR for self-cure; staff calls for high-exposure |
-| Limit action | Reactive freeze after delinquency | Proactive alert when unused limit is high and utilization rises |
-| Transparency | Black-box scoring | Explainable ranking with clear capacity constraints |
+| Ranking basis | Days past due, then balance; or PD alone | Money at risk (PD × outstanding balance) |
+| Capacity | Low-priority files postponed when the team is full | List built to fit the team's daily capacity |
+| Channel | Manual calls for all flagged accounts | Staff calls for the highest money at risk; SMS/IVR for likely self-cure |
+| Limit action | Reactive freeze after delinquency | Unused-limit flag prompts an earlier limit review |
+| Transparency | Black-box scoring | Explainable model with a short reason for every call |
+
+### Out of Scope for the MVP
+
+Real-time integration with bank systems · measuring the causal effect of a call (uplift modeling) · income data · the insurance recovery segment · a custom web application.
 
 ---
 
@@ -96,10 +111,9 @@ flowchart LR
 
 | Dataset | Description |
 |---|---|
-| **Primary:** [UCI — Default of Credit Card Clients](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients) | 30,000 customers (Taiwan). Includes payment history, bill amounts, credit limit, and demographic attributes. |
-| **Alternative under evaluation:** Home Credit Default Risk (Kaggle) | Being considered because the UCI dataset lacks an income variable. |
+| **Primary:** [UCI — Default of Credit Card Clients](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients) | 30,000 customers (Taiwan). Includes payment history, bill amounts, credit limit, and demographic attributes. Selected in Stage 6 as the simplest single-table fit; the missing income variable is reported as a limitation. |
 
-**Fairness note:** Sensitive attributes (SEX, MARRIAGE, EDUCATION) will be excluded from prioritization decisions.
+**Fairness note:** Sensitive attributes (SEX, MARRIAGE, EDUCATION, AGE) are excluded from the model and prioritization; payment behavior carries the predictive signal.
 
 **Privacy note:** Only publicly available datasets are used. No real bank customer data is involved in this project.
 
