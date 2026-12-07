@@ -1,11 +1,10 @@
-# Raw course submissions and working files stay local only.
-# The validation spreadsheets contain interviewee names and employers.
-*.docx
-*.xlsx
-*.xls
-*.pdf
-~$*
-Flight Dataset/
-
-# macOS
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
 .DS_Store
+.env
+*.log
+.vscode/
+.idea/
